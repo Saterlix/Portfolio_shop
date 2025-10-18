@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYPHER | Магазин Уличной Одежды</title>
+    <!-- Загрузка Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Настройка шрифта Inter (рекомендуется) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117; /* Темно-серый фон */
+            color: #ffffff; /* Белый текст */
+        }
+        /* Кастомный стиль для кнопки "Быстрое добавление" */
+        .add-to-cart-btn {
+            transition: all 0.3s ease;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        .product-card:hover .add-to-cart-btn {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .product-card {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Загрузочный скрипт Tailwind для настройки цветов -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#0d1117',
+                        'accent': '#6366f1', /* Индиго/Фиолетовый акцент */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- HEADER (Навигационная панель) -->
+    <header class="sticky top-0 z-50 bg-primary-dark/95 backdrop-blur-md shadow-lg border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Логотип -->
+                <a href="#" class="text-3xl font-extrabold text-accent tracking-wider">CYPHER</a>
+
+                <!-- Главное меню (Скрыто на мобильных) -->
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#" class="text-white hover:text-accent transition duration-150 ease-in-out font-medium">Главная</a>
+                    <a href="#shop" class="text-white hover:text-accent transition duration-150 ease-in-out font-medium">Магазин</a>
+                    <a href="#about" class="text-white hover:text-accent transition duration-150 ease-in-out font-medium">О нас</a>
+                    <a href="#contact" class="text-white hover:text-accent transition duration-150 ease-in-out font-medium">Контакты</a>
+                </nav>
+
+                <!-- Корзина и Мобильное меню -->
+                <div class="flex items-center space-x-4">
+                    <button id="cart-button" class="relative p-2 rounded-full hover:bg-gray-800 transition">
+                        <!-- Иконка корзины (Lucide icon, можно заменить на SVG) -->
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 transform translate-x-1/2 -translate-y-1/2 bg-red-600 rounded-full">0</span>
+                    </button>
+
+                    <!-- Иконка мобильного меню -->
+                    <button class="md:hidden p-2 rounded-full hover:bg-gray-800 transition" aria-label="Toggle Menu">
+                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <!-- Секция Героя (Hero) -->
+        <section class="relative h-[60vh] md:h-[80vh] flex items-center justify-center text-center bg-gray-900 border-b border-gray-800"
+                 style="background-image: url('https://placehold.co/1920x1080/1a1a1a/cccccc?text=New+Collection+2025'); background-size: cover; background-position: center;">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="z-10 max-w-4xl p-6">
+                <h1 class="text-5xl md:text-7xl font-extrabold mb-4 leading-tight">
+                    <span class="text-accent">URBAN</span> VIBES. NEXT LEVEL GEAR.
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 mb-8">
+                    Свежие силуэты и бескомпромиссный комфорт. Погрузись в культуру Streetwear.
+                </p>
+                <a href="#shop" class="inline-block px-8 py-3 bg-accent text-white font-semibold text-lg rounded-xl shadow-lg hover:bg-indigo-700 transition duration-300 transform hover:scale-[1.02] active:scale-[0.98]">
+                    Смотреть Новинки
+                </a>
+            </div>
+        </section>
+
+        <!-- Секция Продуктов (Shop) -->
+        <section id="shop" class="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-4xl font-bold text-center mb-12 border-b-2 border-accent/50 pb-2 inline-block mx-auto w-auto">
+                Избранные Товары
+            </h2>
+
+            <!-- Сетка товаров -->
+            <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+
+                <!-- Товар 1: Худи "CYPHER" -->
+                <div class="product-card bg-gray-800 rounded-xl shadow-2xl hover:shadow-accent/40 transition duration-300 group cursor-pointer relative flex flex-col items-center p-4" data-id="1" data-name="Худи CYPHER" data-price="6990">
+                    <div class="relative w-full aspect-[4/5] mb-4">
+                        <img src="https://placehold.co/400x500/1e293b/a5f3fc?text=CYPHER+Hoodie" alt="Черное худи с логотипом CYPHER" class="w-full h-full object-cover rounded-lg transform group-hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 left-3 text-xs font-bold text-white bg-red-600 rounded-full px-3 py-1">SALE</span>
+                    </div>
+                    <div class="text-center flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-100">Худи "CYPHER Core"</h3>
+                        <p class="text-xl font-bold text-accent mt-1">6 990 ₽</p>
+                        <p class="text-sm text-gray-400 line-through">9 990 ₽</p>
+                    </div>
+                    <!-- Кнопка Быстрого Добавления (появляется при наведении) -->
+                    <button class="add-to-cart-btn mt-4 w-full py-2 bg-accent text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-300" onclick="addToCart(this)">
+                        Быстрое добавление
+                    </button>
+                </div>
+
+                <!-- Товар 2: Оверсайз Футболка -->
+                <div class="product-card bg-gray-800 rounded-xl shadow-2xl hover:shadow-accent/40 transition duration-300 group cursor-pointer relative flex flex-col items-center p-4" data-id="2" data-name="Футболка OVERSIZE" data-price="2490">
+                    <div class="relative w-full aspect-[4/5] mb-4">
+                        <img src="https://placehold.co/400x500/1e293b/c4b5fd?text=Oversize+Tee" alt="Бежевая оверсайз футболка" class="w-full h-full object-cover rounded-lg transform group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="text-center flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-100">Оверсайз Футболка "Zenith"</h3>
+                        <p class="text-xl font-bold text-accent mt-1">2 490 ₽</p>
+                    </div>
+                    <button class="add-to-cart-btn mt-4 w-full py-2 bg-accent text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-300" onclick="addToCart(this)">
+                        Быстрое добавление
+                    </button>
+                </div>
+
+                <!-- Товар 3: Спортивные Брюки Cargo -->
+                <div class="product-card bg-gray-800 rounded-xl shadow-2xl hover:shadow-accent/40 transition duration-300 group cursor-pointer relative flex flex-col items-center p-4" data-id="3" data-name="Брюки Cargo" data-price="4750">
+                    <div class="relative w-full aspect-[4/5] mb-4">
+                        <img src="https://placehold.co/400x500/1e293b/93c5fd?text=Cargo+Pants" alt="Серые брюки карго" class="w-full h-full object-cover rounded-lg transform group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="text-center flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-100">Брюки "Cargo Tech"</h3>
+                        <p class="text-xl font-bold text-accent mt-1">4 750 ₽</p>
+                    </div>
+                    <button class="add-to-cart-btn mt-4 w-full py-2 bg-accent text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-300" onclick="addToCart(this)">
+                        Быстрое добавление
+                    </button>
+                </div>
+
+                <!-- Товар 4: Шапка Beanie -->
+                <div class="product-card bg-gray-800 rounded-xl shadow-2xl hover:shadow-accent/40 transition duration-300 group cursor-pointer relative flex flex-col items-center p-4" data-id="4" data-name="Шапка Beanie" data-price="1200">
+                    <div class="relative w-full aspect-[4/5] mb-4">
+                        <img src="https://placehold.co/400x500/1e293b/fbcfe8?text=Beanie+Hat" alt="Чёрная шапка бини" class="w-full h-full object-cover rounded-lg transform group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="text-center flex-grow">
+                        <h3 class="text-lg font-semibold text-gray-100">Шапка "Beanie Logo"</h3>
+                        <p class="text-xl font-bold text-accent mt-1">1 200 ₽</p>
+                    </div>
+                    <button class="add-to-cart-btn mt-4 w-full py-2 bg-accent text-white font-semibold rounded-lg hover:bg-indigo-700 transition duration-300" onclick="addToCart(this)">
+                        Быстрое добавление
+                    </button>
+                </div>
+
+            </div>
+            
+            <div class="text-center mt-16">
+                <a href="#" class="inline-block px-8 py-3 bg-white text-primary-dark font-semibold text-lg rounded-xl shadow-lg hover:bg-gray-200 transition duration-300 transform hover:scale-[1.02]">
+                    Показать Все Товары
+                </a>
+            </div>
+        </section>
+
+        <!-- Секция О нас -->
+        <section id="about" class="py-16 md:py-24 bg-gray-900 border-t border-b border-gray-800">
+            <div class="max-w-4xl mx-auto px-4 text-center">
+                <h2 class="text-4xl font-bold mb-6 text-accent">О CYPHER</h2>
+                <p class="text-gray-300 text-lg leading-relaxed">
+                    CYPHER — это не просто одежда, это манифест. Мы создаем лимитированные коллекции, вдохновленные андеграундной культурой, архитектурой мегаполисов и цифровым искусством. Наша цель — предложить вам исключительное качество и уникальный дизайн, чтобы вы могли выразить свою индивидуальность без компромиссов.
+                </p>
+                <div class="mt-8 flex justify-center space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-accent transition duration-150">
+                        <span class="font-medium">Наши Принципы</span>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-accent transition duration-150">
+                        <span class="font-medium">Отзывы</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Секция Контакты -->
+        <section id="contact" class="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+             <h2 class="text-4xl font-bold text-center mb-12 border-b-2 border-accent/50 pb-2 inline-block mx-auto w-auto">
+                Остались вопросы?
+            </h2>
+            <div class="max-w-2xl mx-auto p-8 bg-gray-800 rounded-xl shadow-2xl">
+                <form onsubmit="event.preventDefault(); showMessage('Сообщение отправлено. Мы скоро свяжемся с вами!', 'success'); this.reset();" class="space-y-6">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-300 mb-1">Имя</label>
+                        <input type="text" id="name" name="name" required class="w-full px-4 py-3 bg-primary-dark border border-gray-700 rounded-lg focus:ring-accent focus:border-accent text-white placeholder-gray-500">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                        <input type="email" id="email" name="email" required class="w-full px-4 py-3 bg-primary-dark border border-gray-700 rounded-lg focus:ring-accent focus:border-accent text-white placeholder-gray-500">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-300 mb-1">Сообщение</label>
+                        <textarea id="message" name="message" rows="4" required class="w-full px-4 py-3 bg-primary-dark border border-gray-700 rounded-lg focus:ring-accent focus:border-accent text-white placeholder-gray-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full px-6 py-3 bg-accent text-white font-semibold rounded-xl hover:bg-indigo-700 transition duration-300">
+                        Отправить Запрос
+                    </button>
+                </form>
+            </div>
+        </section>
+
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            
+            <!-- Колонка 1: Логотип и Соцсети -->
+            <div class="col-span-2 md:col-span-1">
+                <a href="#" class="text-3xl font-extrabold text-accent tracking-wider block mb-4">CYPHER</a>
+                <p class="text-gray-400 text-sm mb-4">
+                    Стритвир, вдохновленный будущим.
+                </p>
+                <div class="flex space-x-4">
+                    <!-- Иконки соцсетей (заглушки) -->
+                    <a href="#" class="text-gray-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.633 7.997c.413 1.57.197 4.25-.972 6.64-.816 1.76-1.92 3.322-3.41 4.757-1.124 1.054-2.585 1.782-4.225 1.944-1.636.16-3.328-.117-4.87-1.28-1.54-1.163-2.73-2.91-3.235-4.94-.48-1.93-.34-4.09.43-5.94.77-1.85 2.1-3.43 3.9-4.32 1.8-1 3.9-1.2 5.95-.58 2.04.61 3.75 1.9 4.75 3.74.55 1.02.8 2.17.65 3.42z"/></svg></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 2h-1c-2.32 0-3.33 1.25-3.33 3.1v1.9h4L16 10h-3.33v12H9.33V10H6v-3h3.33V4.9c0-3.1 1.93-4.9 5.86-4.9H17v2z"/></svg></a>
+                    <a href="#" class="text-gray-400 hover:text-white transition"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16.98 0a7 7 0 0 1 7 7v10a7 7 0 0 1-7 7H7a7 7 0 0 1-7-7V7a7 7 0 0 1 7-7h10zM7 2.333a4.667 4.667 0 0 0-4.667 4.667v10A4.667 4.667 0 0 0 7 21.667h10a4.667 4.667 0 0 0 4.667-4.667V7a4.667 4.667 0 0 0-4.667-4.667H7zM17.333 4.333A1.667 1.667 0 1 1 15.667 6 1.667 1.667 0 0 1 17.333 4.333zM12 7A5 5 0 1 1 12 17 5 5 0 0 1 12 7zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg></a>
+                </div>
+            </div>
+
+            <!-- Колонка 2: Информация -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-white">Информация</h4>
+                <ul class="space-y-2 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-accent transition">Доставка и оплата</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Возврат и обмен</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Таблица размеров</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Политика конфиденциальности</a></li>
+                </ul>
+            </div>
+
+            <!-- Колонка 3: Сервис -->
+            <div>
+                <h4 class="text-lg font-semibold mb-4 text-white">Сервис</h4>
+                <ul class="space-y-2 text-gray-400 text-sm">
+                    <li><a href="#contact" class="hover:text-accent transition">Связь с нами</a></li>
+                    <li><a href="#about" class="hover:text-accent transition">О нас</a></li>
+                    <li><a href="#" class="hover:text-accent transition">FAQ</a></li>
+                    <li><a href="#" class="hover:text-accent transition">Карта сайта</a></li>
+                </ul>
+            </div>
+
+            <!-- Колонка 4: Рассылка -->
+            <div class="col-span-2 md:col-span-1">
+                <h4 class="text-lg font-semibold mb-4 text-white">Будьте в курсе</h4>
+                <p class="text-gray-400 text-sm mb-4">
+                    Подпишитесь на рассылку и получите скидку 10% на первый заказ.
+                </p>
+                <form onsubmit="event.preventDefault(); showMessage('Вы подписались на рассылку!', 'info'); this.reset();" class="flex">
+                    <input type="email" placeholder="Ваш email" required class="w-full px-4 py-3 bg-primary-dark border border-gray-700 rounded-l-lg focus:ring-accent focus:border-accent text-white placeholder-gray-500">
+                    <button type="submit" class="bg-accent px-4 py-3 text-white rounded-r-lg hover:bg-indigo-700 transition">
+                        &rarr;
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="mt-12 text-center text-gray-500 text-sm border-t border-gray-800 pt-8">
+            &copy; 2025 CYPHER Streetwear. Все права защищены.
+        </div>
+    </footer>
+    
+    <!-- Модальное окно для Корзины и Сообщений -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/70 z-[100] hidden justify-center items-center p-4">
+        <div class="bg-gray-800 rounded-xl shadow-2xl w-full max-w-md p-6 transform transition-all">
+            <div class="flex justify-between items-center border-b border-gray-700 pb-3 mb-4">
+                <h3 class="text-2xl font-bold text-white">Ваша Корзина (<span id="modal-cart-count">0</span>)</h3>
+                <button onclick="closeModal('cart-modal')" class="text-gray-400 hover:text-white transition">&times;</button>
+            </div>
+            <div id="cart-items-list" class="space-y-3 max-h-80 overflow-y-auto pr-2">
+                <!-- Элементы корзины будут добавлены сюда JS -->
+                <p id="empty-cart-message" class="text-gray-400 text-center">Корзина пуста.</p>
+            </div>
+            <div class="border-t border-gray-700 pt-4 mt-4">
+                <div class="flex justify-between font-semibold text-white text-xl mb-4">
+                    <span>Итого:</span>
+                    <span id="cart-total">0 ₽</span>
+                </div>
+                <button onclick="showMessage('Переход к оформлению заказа...', 'info'); closeModal('cart-modal')" class="w-full py-3 bg-accent text-white font-semibold rounded-xl hover:bg-indigo-700 transition duration-300">
+                    Оформить Заказ
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Модальное окно для сообщений (вместо alert()) -->
+    <div id="message-modal" class="fixed bottom-4 right-4 z-[110] hidden">
+        <div id="message-content" class="px-6 py-3 rounded-lg shadow-xl text-white font-medium transition duration-300 transform translate-x-full">
+            <!-- Сообщение будет добавлено сюда JS -->
+        </div>
+    </div>
+
+
+    <script>
+        // Глобальные переменные для хранения состояния корзины
+        let cart = [];
+        
+        // --- УТИЛИТЫ UI ---
+        
+        /**
+         * Показывает кастомное сообщение (замена alert())
+         * @param {string} message Текст сообщения
+         * @param {'success'|'info'|'error'} type Тип сообщения для стилизации
+         */
+        function showMessage(message, type) {
+            const modal = document.getElementById('message-modal');
+            const content = document.getElementById('message-content');
+            
+            // Стилизация в зависимости от типа
+            let bgColor;
+            switch (type) {
+                case 'success':
+                    bgColor = 'bg-green-600';
+                    break;
+                case 'error':
+                    bgColor = 'bg-red-600';
+                    break;
+                case 'info':
+                default:
+                    bgColor = 'bg-accent';
+                    break;
+            }
+
+            content.className = `px-6 py-3 rounded-lg shadow-xl text-white font-medium transition duration-300 transform ${bgColor}`;
+            content.textContent = message;
+            
+            modal.style.display = 'block';
+            
+            // Анимация появления
+            setTimeout(() => {
+                 content.style.transform = 'translateY(0)';
+            }, 50);
+
+            // Анимация исчезновения
+            setTimeout(() => {
+                content.style.transform = 'translateY(100%)';
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                }, 300); // Дождаться завершения анимации
+            }, 3000);
+        }
+        
+        /**
+         * Открывает модальное окно
+         * @param {string} id ID модального окна
+         */
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+            document.body.style.overflow = 'hidden'; // Запретить прокрутку фона
+        }
+
+        /**
+         * Закрывает модальное окно
+         * @param {string} id ID модального окна
+         */
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            document.body.style.overflow = ''; // Разрешить прокрутку фона
+        }
+        
+        // --- ЛОГИКА КОРЗИНЫ ---
+
+        /**
+         * Обновляет счетчик корзины и итоговую сумму
+         */
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalAmount = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            document.getElementById('cart-count').textContent = totalCount;
+            document.getElementById('modal-cart-count').textContent = totalCount;
+            document.getElementById('cart-total').textContent = `${totalAmount.toLocaleString()} ₽`;
+            
+            renderCartItems();
+        }
+
+        /**
+         * Добавляет товар в корзину
+         * @param {HTMLElement} button Элемент кнопки
+         */
+        function addToCart(button) {
+            const productCard = button.closest('.product-card');
+            if (!productCard) return;
+
+            const id = productCard.dataset.id;
+            const name = productCard.dataset.name;
+            const price = parseInt(productCard.dataset.price);
+
+            const existingItem = cart.find(item => item.id === id);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+
+            updateCartUI();
+            showMessage(`${name} добавлен в корзину!`, 'success');
+        }
+        
+        /**
+         * Изменяет количество товара в корзине
+         * @param {string} id ID товара
+         * @param {number} delta Изменение (+1 или -1)
+         */
+        function changeQuantity(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    // Удаляем товар, если количество <= 0
+                    cart = cart.filter(i => i.id !== id);
+                    showMessage(`${item.name} удален из корзины.`, 'info');
+                }
+                updateCartUI();
+            }
+        }
+
+        /**
+         * Удаляет товар из корзины
+         * @param {string} id ID товара
+         * @param {string} name Имя товара
+         */
+        function removeItem(id, name) {
+            cart = cart.filter(item => item.id !== id);
+            showMessage(`${name} удален из корзины.`, 'error');
+            updateCartUI();
+        }
+        
+        /**
+         * Генерирует HTML для элементов корзины в модальном окне
+         */
+        function renderCartItems() {
+            const list = document.getElementById('cart-items-list');
+            const emptyMessage = document.getElementById('empty-cart-message');
+            
+            // Добавлена проверка на наличие элементов, чтобы избежать TypeError.
+            if (!list || !emptyMessage) {
+                console.error('Ошибка: Не удалось найти элементы UI корзины.');
+                return;
+            }
+
+            list.innerHTML = ''; // Очищаем список
+            
+            if (cart.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            }
+            emptyMessage.style.display = 'none';
+
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                const itemElement = document.createElement('div');
+                itemElement.className = 'flex items-center justify-between p-3 bg-gray-700 rounded-lg shadow-md';
+                itemElement.innerHTML = `
+                    <div class="flex-grow">
+                        <p class="font-semibold text-gray-100">${item.name}</p>
+                        <p class="text-sm text-gray-400">${item.price.toLocaleString()} ₽ за шт.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <!-- Кнопки управления количеством -->
+                        <button onclick="changeQuantity('${item.id}', -1)" class="w-8 h-8 bg-primary-dark text-white rounded-full hover:bg-gray-900 transition flex items-center justify-center">-</button>
+                        <span class="font-bold w-4 text-center">${item.quantity}</span>
+                        <button onclick="changeQuantity('${item.id}', 1)" class="w-8 h-8 bg-primary-dark text-white rounded-full hover:bg-gray-900 transition flex items-center justify-center">+</button>
+                        <!-- Кнопка удаления -->
+                        <button onclick="removeItem('${item.id}', '${item.name}')" class="ml-4 text-red-400 hover:text-red-600 transition" aria-label="Удалить">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(itemElement);
+            });
+        }
+
+        // --- ИНИЦИАЛИЗАЦИЯ ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Инициализация UI корзины
+            updateCartUI();
+
+            // Обработчик открытия модального окна корзины
+            document.getElementById('cart-button').addEventListener('click', () => {
+                renderCartItems(); // Перерисовка элементов перед открытием
+                openModal('cart-modal');
+            });
+            
+            // Закрытие модального окна при клике вне него
+            document.getElementById('cart-modal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    closeModal('cart-modal');
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
